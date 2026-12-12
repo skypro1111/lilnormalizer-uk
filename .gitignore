@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+
+# Training data, runs, and exported weights (hosted on Hugging Face)
+data/
+runs/
+work/
+web/model/
+*.pt
+*.onnx
+*.jsonl
+*.jsonl.zst
