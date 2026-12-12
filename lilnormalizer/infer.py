@@ -140,6 +140,10 @@ class Normalizer:
                 "huggingface_hub is required for from_pretrained(). "
                 "Install it with `pip install huggingface_hub` or use Normalizer.from_checkpoint()."
             ) from exc
+        try:
+            hf_hub_download(repo_id=repo_id, filename="config.json", revision=revision, cache_dir=cache_dir)
+        except Exception:
+            pass
         ckpt = hf_hub_download(repo_id=repo_id, filename=filename, revision=revision, cache_dir=cache_dir)
         return cls.from_checkpoint(ckpt, device=device, **kw)
 
