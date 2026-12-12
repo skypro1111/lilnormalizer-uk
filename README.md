@@ -1,5 +1,7 @@
 # lilnormalizer-uk
 
+🌐 **English** · [Українська](README.uk.md)
+
 **Pure-neural Ukrainian TTS text normalizer** — 12.69M parameters, trained from scratch, **zero regex/rule preprocessing**, **zero `<unk>` tokens**, **0.00% clean false-positive rate**, running in **~44 ms/sentence on 1 CPU thread** (ONNX) or **100% locally in the browser** via WebAssembly SIMD.
 
 - **Live Browser Demos (100% WASM):** [HF Space (`skypro1111/lilnormalizer-uk`)](https://huggingface.co/spaces/skypro1111/lilnormalizer-uk) · [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
