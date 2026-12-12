@@ -2,7 +2,7 @@
 
 **Pure-neural Ukrainian TTS text normalizer** — 12.69M parameters, trained from scratch, **zero regex/rule preprocessing**, **zero `<unk>` tokens**, **0.00% clean false-positive rate**, running in **~44 ms/sentence on 1 CPU thread** (ONNX) or **100% locally in the browser** via WebAssembly SIMD.
 
-- **Live Browser Demo:** [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
+- **Live Browser Demos (100% WASM):** [HF Space (`skypro1111/lilnormalizer-uk`)](https://huggingface.co/spaces/skypro1111/lilnormalizer-uk) · [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
 - **Pretrained Weights (PyTorch + KV-cached ONNX + Stage-1 Encoder):** [huggingface.co/skypro1111/lilnormalizer-uk](https://huggingface.co/skypro1111/lilnormalizer-uk) (`Apache-2.0`)
 - **Dataset (Leak-Free Splits, Aux Tables, Synthetic Packs):** [huggingface.co/datasets/skypro1111/lilnormalizer-uk-dataset](https://huggingface.co/datasets/skypro1111/lilnormalizer-uk-dataset) (`CC-BY-4.0`)
 - **Code License:** `MIT`
