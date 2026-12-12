@@ -76,7 +76,7 @@ class OnnxNormalizer:
                 "Install it with `pip install huggingface_hub` or pass a local directory."
             ) from exc
         prefix = f"{subfolder}/" if subfolder else ""
-        allow = [f"{prefix}{name}" for name in ("config.json", "encoder.onnx", "spans.onnx", "decoder_step.onnx")]
+        allow = ["config.json"] + [f"{prefix}{name}" for name in ("config.json", "encoder.onnx", "spans.onnx", "decoder_step.onnx")]
         snap = Path(
             snapshot_download(
                 repo_id=repo_id,
