@@ -26,9 +26,9 @@ python3 scripts/export_onnx.py --ckpt runs/v6_ft/best.pt --out-dir web/model --v
 2. Download `onnxruntime-web` (`1.20.1`) WASM runtime into `web/vendor/ort/`:
 
 ```bash
-mkdir -p web/vendor/ort
-for f in ort.min.js ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do
-  curl -fsSL "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/$f" -o "web/vendor/ort/$f"
+mkdir -p web/vendor/ort-1.20.1
+for f in ort.wasm.min.js ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do
+  curl -fsSL "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/$f" -o "web/vendor/ort-1.20.1/$f"
 done
 ```
 
