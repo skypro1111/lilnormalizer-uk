@@ -21,9 +21,10 @@ Disagreement table rules (a pair is kept only when all hold):
     (…1 -> case SG; …2-4 NOM/ACC -> NOM PL; …0,5-9,11-14 NOM/ACC -> GEN PL; oblique -> case
     SG/PL; round thousands -> GEN PL), it is known, not plural-only, not indeclinable, not a name;
   * animate nouns in ACC are skipped (два/двох ambiguity), as in v2's b3;
-  * wrong forms: …1 NOM/ACC -> GEN PL, NOM PL; …2-4 NOM/ACC -> GEN PL, NOM SG, ACC SG;
-    5+ NOM/ACC -> NOM SG, NOM PL; oblique -> NOM SG, GEN PL, NOM PL; minus every surface that is
-    valid for any of the span's cases (and, after 2-4, the GEN SG `два користувача` variant);
+  * wrong forms (V7: plural only): …1 NOM/ACC -> GEN PL, NOM PL; …2-4 NOM/ACC -> GEN PL; 5+ NOM/ACC -> NOM PL;
+    oblique -> GEN PL, NOM PL; minus every surface that is valid for any of the span's cases (and, after 2-4,
+    the GEN SG `два користувача` variant) and minus every NOM/ACC singular surface of the lexeme
+    (`3 день` is a bare ordinal, V7_BRIEF §2);
   * the augmented sentence must pass StressGuard and ProbeGuard (no stress/probe copies);
   * template consistency: entries are grouped by carrier (sentence with number + noun masked, digits
     masked); in a group of >= 5 entries a case family (NOM/ACC together, every other case alone) seen in
@@ -143,12 +144,14 @@ def expected(n: int, case: str) -> list[tuple[str, str]]:
 
 
 def wrong_slots(n: int, case: str) -> list[tuple[str, str]]:
+    """V7_BRIEF §2: only PLURAL forms are disagreement typos. `<n> + NOM/ACC SG noun` after n >= 2 is a bare
+    ordinal (`3 день` = третій день), never a cardinal to be absorbed, so singular slots are never injected."""
     k = k_class(n)
     if case in ("NOM", "ACC"):
         return {"1": [("gent", "plur"), ("nomn", "plur")],
-                "24": [("gent", "plur"), ("nomn", "sing"), ("accs", "sing")],
-                "5": [("nomn", "sing"), ("nomn", "plur")]}[k]
-    return [("nomn", "sing"), ("gent", "plur"), ("nomn", "plur")]
+                "24": [("gent", "plur")],
+                "5": [("nomn", "plur")]}[k]
+    return [("gent", "plur"), ("nomn", "plur")]
 
 
 def lexeme_forms(p) -> dict[tuple[str, str], set[str]]:
@@ -237,8 +240,15 @@ def table_entry(row: dict, span: dict, others: list[dict]) -> dict | None:
     wrong = set()
     for c in ok_cases:
         for slot in wrong_slots(n, c):
+            # V7 (QA r2): after a bare 2-4 an animate GEN PL is the valid collective reading (`троє студентів`),
+            # not a typo, so it is never a wrong form there
+            if anim and 2 <= n <= 4 and slot == ("gent", "plur"):
+                continue
             wrong |= forms.get(slot, set())
-    wrong = sorted(w for w in wrong - valid if w != noun and re.fullmatch(r"[а-яіїєґ']+", w))
+    # V7: a plural slot whose surface equals a NOM/ACC singular form (GEN PL `чоловік`, `солдат`) would still put
+    # a singular-looking noun after the number; such surfaces are never wrong forms.
+    sg_surface = forms.get(("nomn", "sing"), set()) | forms.get(("accs", "sing"), set())
+    wrong = sorted(w for w in wrong - valid - sg_surface if w != noun and re.fullmatch(r"[а-яіїєґ']+", w))
     if not wrong:
         return None
     return {"s": span["start"], "e": e, "ns": ns, "ne": ne, "sep": " ", "right": noun, "wrong": wrong,
