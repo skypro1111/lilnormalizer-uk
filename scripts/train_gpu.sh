@@ -45,7 +45,7 @@ if [ "${SKIP_HASH_CHECK:-0}" != "1" ]; then
         got=$(sha256sum "$f" | cut -c1-16)
         [ "$got" = "$want" ] || { echo "ERROR: $f sha256 $got != $want (set SKIP_HASH_CHECK=1 to override)" >&2; exit 1; }
     }
-    check "$DATA/train.jsonl" 7f02f39bb189e8d4
+    check "$DATA/train.jsonl" c3368e195b601f90
     check "$DATA/val.jsonl" 1b8e477f67b0f4a6
     check "$DATA/test.jsonl" e7863a963ff01d9a
     check "$DATA/gold_spans.jsonl" bc787055e738750c
@@ -54,11 +54,11 @@ fi
 
 V3=()
 if [ "$AUGMENT" = "1" ]; then
-    [ "${SKIP_HASH_CHECK:-0}" = "1" ] || check "$DATA/disagree_v3.json" b91a0745926f4182
+    [ "${SKIP_HASH_CHECK:-0}" = "1" ] || check "$DATA/disagree_v3.json" 15eb0dfadeeae002
     V3+=(--augment --disagree-file "$DATA/disagree_v3.json" --aug-p-noun "$AUG_P_NOUN")
 fi
 if [ "$WORD_MORPH_WEIGHT" != "0" ]; then
-    [ "${SKIP_HASH_CHECK:-0}" = "1" ] || check "$DATA/word_morph_v3.json" 59d9030762beb192
+    [ "${SKIP_HASH_CHECK:-0}" = "1" ] || check "$DATA/word_morph_v3.json" a20e4314aa3d7dee
     V3+=(--word-morph-weight "$WORD_MORPH_WEIGHT" --word-morph-file "$DATA/word_morph_v3.json")
 fi
 
