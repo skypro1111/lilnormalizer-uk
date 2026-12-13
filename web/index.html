@@ -605,7 +605,7 @@ code {
 
   // --- worker & inference orchestration ---
   buildStages();
-  const worker = new Worker("worker.js?v=1");
+  const worker = new Worker("worker.js?v=2");
   let ready = false;
   let busy = false;
   let reqId = 0;
@@ -613,7 +613,7 @@ code {
   let lastInput = "";
   let lastResult = null;
   let selectedReportSpan = null;
-  let modelVersion = "v6_ft";
+  let modelVersion = "v7";
 
   function sendNormalize(text) {
     if (!ready) return;
@@ -754,7 +754,7 @@ code {
       updateStage(msg);
     } else if (msg.type === "ready") {
       ready = true;
-      modelVersion = msg.version || "v6_ft";
+      modelVersion = msg.version || "v7";
       statusEl.className = "";
       statusEl.textContent = `Готово до роботи офлайн у браузері (${modelVersion}, WASM SIMD, ${msg.threads} пот.).`;
       stagesEl.hidden = true;
