@@ -14,13 +14,13 @@ from pathlib import Path
 from huggingface_hub import snapshot_download
 
 EXPECTED_SHA256 = {
-    "train.jsonl": "c3368e195b601f90",
+    "train.jsonl": "5747586af05fa735",
     "val.jsonl": "1b8e477f67b0f4a6",
     "test.jsonl": "e7863a963ff01d9a",
     "gold_spans.jsonl": "bc787055e738750c",
     "heldout_words.json": "68203b95357ab3f2",
-    "disagree_v3.json": "15eb0dfadeeae002",
-    "word_morph_v3.json": "a20e4314aa3d7dee",
+    "disagree_v3.json": "b8452c538a8378ff",
+    "word_morph_v3.json": "a38c42cf99e07986",
 }
 
 
