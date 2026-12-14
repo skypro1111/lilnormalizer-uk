@@ -5,7 +5,7 @@
 const RUNTIME_FOLDER = new URL("vendor/ort-1.20.1/", self.location.href).href;
 const RUNTIME_BINARY = "ort-wasm-simd-threaded.wasm";
 const RUNTIME_BINARY_BYTES = 11246032;
-const CACHE_NAME = "normalizer-v8-fp32-v1";
+const CACHE_NAME = "normalizer-v9-fp32-v1";
 const PROGRESS_INTERVAL = 80;
 
 // Minimal valid ONNX model (Identity float32[1]) to trigger streaming WASM download first.
