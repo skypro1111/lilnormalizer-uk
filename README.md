@@ -123,7 +123,7 @@ flowchart TD
 
 ---
 
-## Complete Training Journey (`v1` → `v7`)
+## Complete Training Journey (`v1` → `v8`)
 
 This model did not appear in a single run. Every iteration diagnosed a specific failure mode on unseen benchmarks and real-world sentences, then solved it systematically at the data, objective, or architecture level:
 
@@ -134,9 +134,10 @@ This model did not appear in a single run. Every iteration diagnosed a specific 
 | **`v3_ft`** | 6+4 (10.3M) | ~263k | Fine-tune from `v2_ft` | Added `synthetic_v3` (+17k multi-domain smart-home/news/medical/aviation rows) + **two train-time-only innovations** (zero inference cost): (1) online augmentation (`augment.py`: `pymorphy3`/VESUM noun-disagreement swaps + typography/currency/apostrophe/parenthesis variants); (2) `WordMorphHead` auxiliary UPOS/case/gender/number loss on every Cyrillic word in Part 1. | ~81.6% | ~95.9% | ~64.0% | ~99.6% | 0.00% |
 | **`v4`** | **6+6 (12.69M)** | ~270k | Scratch | Scaled Part 3 decoder from 4→6 layers (`+2.4M` params) after error analysis showed decoder capacity bottlenecks on complex nested units/dates/fractions. Added `synthetic_v4` (cubic meters `м³`/`м3`/`м^3`, complex fractions, edge-case units). | ~82.1% | ~96.2% | ~64.8% | ~99.6% | 0.00% |
 | **`v5`** | 6+6 (12.69M) | ~280k | **Stage-1 `xlm-roberta-large` distillation** | **Breakthrough in Ukrainian grammar & case agreement.** Distilled contextual representations from frozen `FacebookAI/xlm-roberta-large` (last 4 layers) into Part 1 on unlabeled Ukrainian Wikipedia + UberText (30k steps, masked feature distillation + char-span MLM, strict eval exclusion). Added `synthetic_v5` (contrastive GEN/ACC, compound adjectives, range prepositions, IT/network tokens, Ukrainian abbreviations). Surpassed Gemma-3 270M on external benchmarks (`testset_domains_v2`: **93.6%** vs 91.8%, `evalslice_feedback2`: **92.6%** vs 63.4%). | 82.73% | 96.51% | 66.43% | 99.69% | 0.00% |
-| **`v6`** | 6+6 (12.69M) | 314,636 | Stage-1 `v5` encoder | Massive English G2P + IT lexicon expansion (`synthetic_v6`: +27,800 rows = 23k Bucket A general English built via 54 Haiku shards + CMUdict ARPAbet phoneme-by-phoneme DP aligner + 2 Opus review passes + 4.8k Bucket B IT brands/acronyms/edge fixes, audited across 5 Opus QA rounds). Training from scratch for 70k steps (`21.9` epochs) boosted unseen English transliteration, but slightly under-trained core Ukrainian morphology and introduced 2 subtle label bugs in `v6_edge_fixes` (collectives on `ANIM NOM`, `RANGE` on subtraction). | 82.58% | 96.42% | 66.91% | 99.68% | 0.00% |
-| **`v6_ft`** | **6+6 (12.69M)** | **314,636** | **Fine-tune from `v5/best.pt`** | **Best of both worlds.** Surgically fixed the 2 `v6_edge_fixes` bugs (`ANIM NOM` contrast + `MATH/SYMBOL_VERBAL` for subtraction), then fine-tuned from the converged `v5/best.pt` for 30,000 steps (`BATCH=96`, `LR=2e-4`, `WARMUP=500`, `tf 0.10→0.0` at 40%, `WORD_MORPH_WEIGHT=0.10`). Preserved `v5`'s rock-solid Ukrainian morphology while absorbing the entire `v6` English phonetic & IT knowledge — hitting **all-time records** on `val` EM (`83.11%`), `heldout_english` (`67.14%`), `non_heldout_english` (`96.78%`), `span_f1` (`99.71%`), and external unseen English (`86.7%`). | **83.11%** | **96.78%** | **67.14%** | **99.71%** | **0.00%** |
-| **`v7` (Final)** | **6+6 (12.69M)** | **314,636** | **Fine-tune from `v6_ft/best.pt`** | Fixed two real-world failure modes from `ha-holos-tts` v2.4.0: removed singular `NOM/ACC` slots from `disagree_v3.json` & filtered 1,407 conflicting singular rows from `train.jsonl` (preserving all plural disagreements), and added `synthetic_v7` (+9,187 rows, 4 Opus QA rounds, 0 P0/P1: 4,489 bare ordinals without endings + contrast & 4,698 long English sentences 6–18 words / 39–114 chars). Fine-tuned 25k steps (`BATCH=96`, `LR=2e-4`, `tf 0.10→0.0`). | **82.60%** *(test **83.41%**)* | **96.64%** | **66.20%** *(test **66.15%**)* | **99.65%** *(test **99.70%**)* | **0.00%** |
+| **`v6`** | 6+6 (12.69M) | 319,436 | Stage-1 `v5` encoder | Massive English G2P + IT lexicon expansion (`synthetic_v6`: +27,800 rows = 23k Bucket A general English built via 54 Haiku shards + CMUdict ARPAbet phoneme-by-phoneme DP aligner + 2 Opus review passes + 4.8k Bucket B IT brands/acronyms/edge fixes, audited across 5 Opus QA rounds). Training from scratch for 70k steps (`21.9` epochs) boosted unseen English transliteration, but slightly under-trained core Ukrainian morphology and introduced 2 subtle label bugs in `v6_edge_fixes` (collectives on `ANIM NOM`, `RANGE` on subtraction). | 82.58% | 96.42% | 66.91% | 99.68% | 0.00% |
+| **`v6_ft`** | **6+6 (12.69M)** | **319,436** | **Fine-tune from `v5/best.pt`** | **Best of both worlds.** Surgically fixed the 2 `v6_edge_fixes` bugs (`ANIM NOM` contrast + `MATH/SYMBOL_VERBAL` for subtraction), then fine-tuned from the converged `v5/best.pt` for 30,000 steps (`BATCH=96`, `LR=2e-4`, `WARMUP=500`, `tf 0.10→0.0` at 40%, `WORD_MORPH_WEIGHT=0.10`). Preserved `v5`'s rock-solid Ukrainian morphology while absorbing the entire `v6` English phonetic & IT knowledge — hitting **all-time records** on `val` EM (`83.11%`), `heldout_english` (`67.14%`), `non_heldout_english` (`96.78%`), `span_f1` (`99.71%`), and external unseen English (`86.7%`). | **83.11%** | **96.78%** | **67.14%** | **99.71%** | **0.00%** |
+| **`v7`** | **6+6 (12.69M)** | **319,436** | **Fine-tune from `v6_ft/best.pt`** | Fixed two real-world failure modes from `ha-holos-tts` v2.4.0: removed singular `NOM/ACC` slots from `disagree_v3.json` & filtered 1,407 conflicting singular rows from `train.jsonl` (preserving all plural disagreements), and added `synthetic_v7` (+9,187 rows, 4 Opus QA rounds, 0 P0/P1: 4,489 bare ordinals without endings + contrast & 4,698 long English sentences 6–18 words / 39–114 chars). Fine-tuned 25k steps (`BATCH=96`, `LR=2e-4`, `tf 0.10→0.0`). | **82.60%** *(test **83.41%**)* | **96.64%** | **66.20%** *(test **66.15%**)* | **99.65%** *(test **99.70%**)* | **0.00%** |
+| **`v8` (Final)** | **6+6 (12.69M)** | **319,436** | **Fine-tune from `v7/best.pt`** | Fixed unit homonymy in `build_v3_tables.py` (all 39 zero-ending masculine units `мегабіт`/`гігабайт`/`децибел`/`ват`/`вольт` marked MASC + GEN + PL, blocking false feminine `вата`/`біта`/`вольта` & `градусу`) + added `synthetic_v8` (+4,799 rows, 5 Opus QA rounds, 0 P0/P1: zero-ending GEN PL units, masculine `ват`/`ватт`, `<full word>. <digit>` sentence boundaries, `градуса`, quantifying prepositions + `...1`, animate ACC `2/3/4` & pluralia tantum `2`). Fine-tuned 20k steps (`BATCH=96`, `LR=2e-4`, `tf 0.10→0.0`). | **83.47%** *(test **83.71%**)* | **97.04%** | **67.60%** *(test **66.41%**)* | **99.67%** *(test **99.71%**)* | **0.00%** |
 
 ---
 
@@ -148,32 +149,32 @@ All `val` and `test` splits are **template-grouped** and **English-word held-out
 
 | Metric | `val` (`n=10,646`) | `test` (`n=10,664`) |
 |---|---:|---:|
-| **Sentence Exact Match (All)** | **82.60%** | **83.41%** |
-| **Sentence EM — Non-Heldout English** | **96.64%** | **96.36%** |
-| **Sentence EM — Held-out Unseen English** | **66.20%** | **66.15%** |
-| **Sentence EM — 4–13 Digit Numbers** | **94.34%** | **95.30%** |
-| **Sentence EM — Multi-Span Sentences** | **84.90%** | **83.56%** |
-| **Big-Number Spans (Digit-Exact)** | **98.32%** | **99.72%** |
-| **Span Boundary F1 (Precision / Recall)** | **99.65%** (`99.65%` / `99.66%`) | **99.70%** (`99.69%` / `99.72%`) |
+| **Sentence Exact Match (All)** | **83.47%** | **83.71%** |
+| **Sentence EM — Non-Heldout English** | **97.04%** | **96.69%** |
+| **Sentence EM — Held-out Unseen English** | **67.60%** | **66.41%** |
+| **Sentence EM — 4–13 Digit Numbers** | **94.98%** | **95.46%** |
+| **Sentence EM — Multi-Span Sentences** | **86.38%** | **84.89%** |
+| **Big-Number Spans (Digit-Exact)** | **98.60%** | **99.45%** |
+| **Span Boundary F1 (Precision / Recall)** | **99.67%** (`99.66%` / `99.68%`) | **99.71%** (`99.70%` / `99.72%`) |
 | **Clean Negative FPR (`spans=[]`)** | **0.00%** (`0 / 1,000`) | **0.00%** (`0 / 965`) |
 | **Hard Negative FPR** | **0.20%** (`2 / 994`) | **0.10%** (`1 / 1,010`) |
-| **Part 2 Gold: Semiotic Class / Case@Inflected** | `94.56%` / `83.36%` | `94.66%` / `85.71%` |
-| **Part 2 Gold: Norm on Gold Boundaries** | **94.85%** | **93.66%** |
+| **Part 2 Gold: Semiotic Class / Case@Inflected** | `94.56%` / `84.51%` | `94.56%` / `85.71%` |
+| **Part 2 Gold: Norm on Gold Boundaries** | **95.82%** | **94.66%** |
 
 ### 2. External Zero-Overlap Benchmark vs Gemma-3 270M (`overlap = 0`, `clean = 100.0%` on all 7 suites)
 
 Comparison against [`skypro1111/gemma-3-270m-uk-verbalizer`](https://huggingface.co/skypro1111/gemma-3-270m-uk-verbalizer) (~270M params, **21× larger**):
 
-| External Suite | Rows | Gemma-3 270M (Tolerant / Strict) | `lilnormalizer-uk` `v5` (12.7M) | `lilnormalizer-uk` `v7` (12.7M) | Delta vs Gemma-3 |
+| External Suite | Rows | Gemma-3 270M (Tolerant / Strict) | `lilnormalizer-uk` `v5` (12.7M) | `lilnormalizer-uk` `v8` (12.7M) | Delta vs Gemma-3 |
 |---|---:|---:|---:|---:|---:|
-| `testset_domains_v2` (multi-domain) | 2,564 | 91.8% / 90.5% | **93.6%** / **92.2%** | **93.0%** / **91.8%** | **+1.2% / +1.3%** |
-| `evalslice_translit_v2` (EN translit) | 380 | 76.3% / 75.8% | 85.3% / 85.3% | **86.8% / 86.8%** | **+10.5% / +11.0%** |
+| `testset_domains_v2` (multi-domain) | 2,564 | 91.8% / 90.5% | **93.6%** / **92.2%** | **93.1%** / **91.9%** | **+1.3% / +1.4%** |
+| `evalslice_translit_v2` (EN translit) | 380 | 76.3% / 75.8% | 85.3% / 85.3% | **88.7% / 88.7%** | **+12.4% / +12.9%** |
 | ↳ *Unseen English words subset* | 180 | — | 82.8% | **86.7%** (`156/180`) | **Record** |
-| `evalslice_v4` (hard finance/abbr) | 33 | 87.9% / 78.8% | **93.9%** / **93.9%** | **93.9% / 93.9%** | **+6.0% / +15.1%** |
-| `evalslice_feedback2` (real user reports) | 175 | 63.4% (v56) | **92.6%** | **92.0% / 90.3%** | **+28.6%** |
+| `evalslice_v4` (hard finance/abbr) | 33 | 87.9% / 78.8% | **93.9%** / **93.9%** | **90.9% / 90.9%** | **+3.0% / +12.1%** |
+| `evalslice_feedback2` (real user reports) | 175 | 63.4% (v56) | **92.6%** | **93.1% / 92.0%** | **+29.7%** |
 | `evalslice_feedback` | 22 | — | — | **77.3% / 72.7%** | — |
 | `evalslice_agree2` (agreement)* | 63 | 100.0% | 98.4% | 90.5% | *5/6 diffs are grammatical UK collectives (`двоє/троє студентів`)* |
-| `testset_big_v15` | 557 | 98.0% / 90.3% | 94.8% / 88.3% | 90.1% / 83.7% | -7.9% / -6.6% |
+| `testset_big_v15` | 557 | 98.0% / 90.3% | 94.8% / 88.3% | 90.7% / 84.2% | -7.3% / -6.1% |
 
 ### 3. Inference Latency & Footprint
 
@@ -202,13 +203,13 @@ python3 scripts/download_data.py
 ```
 
 Verified SHA-256 prefixes (16 hex chars) checked automatically by `scripts/train_gpu.sh`:
-- `data/normalizer/train.jsonl` — `c3368e195b601f90` (`314,636` rows)
+- `data/normalizer/train.jsonl` — `5747586af05fa735` (`319,436` rows)
 - `data/normalizer/val.jsonl` — `1b8e477f67b0f4a6` (`10,646` rows)
 - `data/normalizer/test.jsonl` — `e7863a963ff01d9a` (`10,664` rows)
 - `data/normalizer/gold_spans.jsonl` — `bc787055e738750c` (`2,022` gold-audited spans)
 - `data/normalizer/heldout_words.json` — `68203b95357ab3f2`
-- `data/normalizer/disagree_v3.json` — `15eb0dfadeeae002`
-- `data/normalizer/word_morph_v3.json` — `a20e4314aa3d7dee`
+- `data/normalizer/disagree_v3.json` — `b8452c538a8378ff`
+- `data/normalizer/word_morph_v3.json` — `a38c42cf99e07986`
 
 ### Step 1: Stage-1 Part 1 Encoder Distillation (Optional — Pretrained Weights Provided)
 
