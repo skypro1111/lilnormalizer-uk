@@ -26,6 +26,13 @@ Disagreement table rules (a pair is kept only when all hold):
     the GEN SG `два користувача` variant) and minus every NOM/ACC singular surface of the lexeme
     (`3 день` is a bare ordinal, V7_BRIEF §2);
   * the augmented sentence must pass StressGuard and ProbeGuard (no stress/probe copies);
+  * V8: a parse whose lemma is a feminine (or surname) homonym of a measurement unit (BAD_HOMONYM_LEMMAS: вата for
+    ват, біта for біт, вольта, герца/герць) is ignored whenever the word also parses as the unit, so `ват` / `біт`
+    never get a feminine paradigm (table) or a FEM gender bit (word_morph);
+  * V8: the masculine measurement units in ZERO_GEN_PL_UNITS also have the zero-ending GEN PL (= NOM SG surface:
+    `десять мегабіт`, `сто ват`, v57 `на шістдесят п'ять ват`), which pymorphy3 does not list (it has only -ів);
+    the table treats that surface as GEN PL and word_morph adds the GEN / PL bits to it;
+  * V8: `градусу` is never a table noun or a wrong form (the GEN SG of the unit градус is градуса);
   * template consistency: entries are grouped by carrier (sentence with number + noun masked, digits
     masked); in a group of >= 5 entries a case family (NOM/ACC together, every other case alone) seen in
     < 30% of the group is dropped as v57 label noise (e.g. GEN labels in `Усе тримається на <N>.`).
@@ -66,6 +73,32 @@ PM_CASE = {v: k for k, v in CASE.items() if k not in ("gen2", "loc2")}
 MORPH = pymorphy3.MorphAnalyzer(lang="uk")
 _lexeme_gender: dict = {}
 
+# V8_BRIEF §2: feminine / surname homonyms of masculine measurement units (pymorphy3: `ват` = GEN PL of вата
+# "cotton wool", `біт` = GEN PL of біта "bat", `вольта` = a dance / surname Вольта, `герца` / `герці`)
+BAD_HOMONYM_LEMMAS = {"вата", "біта", "вольта", "герца", "герць"}
+# V8_BRIEF §1: masculine units whose GEN PL is also the zero-ending surface (= NOM SG)
+ZERO_GEN_PL_UNITS = {
+    "біт", "байт", "кілобіт", "мегабіт", "гігабіт", "терабіт", "кілобайт", "мегабайт", "гігабайт", "терабайт",
+    "петабайт", "ват", "кіловат", "мегават", "гігават", "вольт", "кіловольт", "мілівольт", "мегавольт", "ампер",
+    "міліампер", "кілоампер", "ом", "кілоом", "мегаом", "герц", "кілогерц", "мегагерц", "гігагерц", "децибел",
+    "люмен", "люкс", "бар", "мілібар", "ньютон", "кельвін", "карат", "рентген", "грам", "кілограм", "міліграм",
+    "мікрограм"}
+BAD_RIGHT_OR_WRONG = {"градусу"}
+
+
+def parses(word: str) -> list:
+    """pymorphy3 parses minus the BAD_HOMONYM_LEMMAS / Abbr readings when the word also parses as a unit lemma."""
+    ps = MORPH.parse(word)
+    if any(p.normal_form in ZERO_GEN_PL_UNITS and p.tag.POS == "NOUN" and not {"Abbr", "Fixd"} & set(p.tag.grammemes) for p in ps):
+        # also the indeclinable abbreviation homonyms (`ват` = ВАТ, NEUT)
+        ps = [p for p in ps if p.normal_form not in BAD_HOMONYM_LEMMAS and not {"Abbr", "Fixd"} & set(p.tag.grammemes)]
+    return ps
+
+
+def zero_gen_pl(p, word: str) -> bool:
+    """True when `word` is the zero-ending GEN PL of the unit lexeme of parse p (surface = the lemma)."""
+    return p.tag.POS == "NOUN" and p.normal_form in ZERO_GEN_PL_UNITS and word == p.normal_form
+
 
 def num_of(t) -> str | None:
     """pymorphy3 (uk) marks only plural forms; an inflected form without `plur` is singular."""
@@ -100,14 +133,20 @@ def noun_gender(p) -> set[str]:
 
 
 def word_masks(word: str) -> list[int] | None:
-    parses = MORPH.parse(word)
-    if not parses or not any(p.is_known for p in parses):
+    ps = parses(word)
+    if not ps or not any(p.is_known for p in ps):
         return None
     u, c, g, n = set(), set(), set(), set()
-    for p in parses:
+    for p in ps:
         if not p.is_known:
             continue
         t = p.tag
+        if zero_gen_pl(p, word):  # V8: `мегабіт` is NOM/ACC SG and GEN PL (`вольт` comes without a case tag)
+            c |= {"NOM", "ACC", "GEN"}
+            n |= {"SG", "PL"}
+            u.add("NOUN")
+            g.add("MASC")
+            continue
         pos = str(t.POS) if t.POS else ""
         u.add(UPOS.get(pos, "OTHER"))
         c.add(CASE.get(t.case, "NA") if t.case else "NA")
@@ -161,6 +200,11 @@ def lexeme_forms(p) -> dict[tuple[str, str], set[str]]:
         if t.case and num_of(t):
             c = {"gen2": "gent", "loc2": "loct"}.get(t.case, t.case)
             out[(c, num_of(t))].add(f.word.replace("’", "'"))
+    if p.tag.POS == "NOUN" and p.normal_form in ZERO_GEN_PL_UNITS:  # V8: zero-ending GEN PL
+        for slot in (("gent", "plur"), ("nomn", "sing"), ("accs", "sing")):  # `вольт` NOM SG has no case tag
+            out[slot].add(p.normal_form)
+    for k in out:
+        out[k] -= BAD_RIGHT_OR_WRONG
     return out
 
 
@@ -198,7 +242,7 @@ def table_entry(row: dict, span: dict, others: list[dict]) -> dict | None:
     if any(s["start"] < ne and ns < s["end"] for s in others):
         return None
     noun = m.group(1)
-    if is_pltm_form(noun):
+    if is_pltm_form(noun) or noun in BAD_RIGHT_OR_WRONG:
         return None
     n = int(re.sub(r"\D", "", span["raw"]))
     if n == 0:
@@ -210,7 +254,7 @@ def table_entry(row: dict, span: dict, others: list[dict]) -> dict | None:
     norm = span["norm"].lower()
     # the noun lexeme: a known noun parse that fits the numeral for some case of the span
     fits = {}
-    for p in MORPH.parse(noun):
+    for p in parses(noun):  # V8: without the BAD_HOMONYM_LEMMAS readings of unit surfaces
         t = p.tag
         if t.POS != "NOUN" or not p.is_known or (BAD_TAGS & set(t.grammemes)):
             continue
@@ -219,16 +263,25 @@ def table_entry(row: dict, span: dict, others: list[dict]) -> dict | None:
             continue
         anim = t.animacy == "anim"
         c_tag = {"gen2": "gent", "loc2": "loct"}.get(t.case, t.case)
+        if c_tag is None and zero_gen_pl(p, noun):  # pymorphy3 lists `вольт` NOM SG without a case tag
+            c_tag = "nomn"
+        slots = {(c_tag, num_of(t))}
+        if zero_gen_pl(p, noun):  # V8: `десять мегабіт` = GEN PL
+            slots.add(("gent", "plur"))
         for c in cases:
-            if (c_tag, num_of(t)) in expected(n, c) and norm == cardinal(n, c, g, anim):
-                fits[(p.normal_form, g, anim)] = p
+            if slots & set(expected(n, c)) and norm == cardinal(n, c, g, anim):
+                fits.setdefault((p.normal_form, g, anim), []).append(p)
     if len(fits) != 1:
         return None
-    (lemma, g, anim), p = next(iter(fits.items()))
+    (lemma, g, anim), ps = next(iter(fits.items()))
     if anim and "ACC" in cases:
         return None
     ok_cases = [c for c in cases if norm == cardinal(n, c, g, anim)]
-    forms = lexeme_forms(p)
+    # V8: two pymorphy3 lexemes with the same lemma / gender / animacy (`біт`, `бар`) are one noun: union their forms
+    forms = collections.defaultdict(set)
+    for q in ps:
+        for k, v in lexeme_forms(q).items():
+            forms[k] |= v
     valid = set()
     for c in cases:
         for slot in expected(n, c):
