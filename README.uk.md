@@ -4,7 +4,7 @@
 
 **Чисто нейромережевий нормалізатор українського тексту перед TTS** — `12.69M` параметрів, навчений з нуля, **без жодного препроцесингу чи правил/регулярок**, **без `<unk>`-токенів**, із **0.00% хибних спрацювань на чистих текстах**, швидкістю **~44 мс/речення на 1 CPU-потоці** (ONNX) і можливістю працювати **100% локально у браузері** через WebAssembly SIMD.
 
-- **Живі браузерні демо (100% WASM):** [HF Space (`skypro1111/lilnormalizer-uk`)](https://huggingface.co/spaces/skypro1111/lilnormalizer-uk) · [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
+- **Живі браузерні демо (100% WASM):** [HF Space (`skypro1111/lilnormalizer`)](https://huggingface.co/spaces/skypro1111/lilnormalizer?lang=uk) · [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
 - **Ваги моделі (PyTorch + KV-cached ONNX + Stage-1 енкодер):** [huggingface.co/skypro1111/lilnormalizer-uk](https://huggingface.co/skypro1111/lilnormalizer-uk) (`Apache-2.0`)
 - **Датасет (спліти без ліків, морфотаблиці, синтетичні пакети):** [huggingface.co/datasets/skypro1111/lilnormalizer-uk-dataset](https://huggingface.co/datasets/skypro1111/lilnormalizer-uk-dataset) (`CC-BY-4.0`)
 - **Ліцензія коду:** `MIT`
@@ -85,7 +85,7 @@ cat sentences.txt | lilnorm --backend onnx --threads 4 > normalized.txt
 
 ### Браузерне WASM-демо (`web/`)
 
-Спробуй онлайн на **[HF Space](https://huggingface.co/spaces/skypro1111/lilnormalizer-uk)** або **[normalize.skravchenko.dev](https://normalize.skravchenko.dev/)**, або розгорни статичний фронтенд локально за інструкцією в [web/README.md](web/README.md).
+Спробуй онлайн на **[HF Space](https://huggingface.co/spaces/skypro1111/lilnormalizer?lang=uk)** або **[normalize.skravchenko.dev](https://normalize.skravchenko.dev/)**, або розгорни статичний фронтенд локально за інструкцією в [web/README.md](web/README.md).
 
 ---
 
@@ -290,7 +290,7 @@ pytest tests/
 - **Фреймворки та рантайми:** [PyTorch](https://pytorch.org/), [ONNX](https://onnx.ai/), [ONNX Runtime](https://onnxruntime.ai/) та [`onnxruntime-web`](https://www.npmjs.com/package/onnxruntime-web) (браузерний WASM SIMD).
 - **AI-допомога у синтетиці та QA:** генерація синтетичних даних G2P, крайових пакетів, фонетичний аудит та 5-раундова незалежна перевірка якості виконані за допомогою **Anthropic Claude** (Haiku & Opus) та **Google DeepMind Antigravity** (Gemini).
 - **Суміжні українські проєкти з локальним браузерним інференсом:**
-  - Живе демо нормалізатора: [HF Space](https://huggingface.co/spaces/skypro1111/lilnormalizer-uk) · [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
+  - Живе демо нормалізатора: [HF Space](https://huggingface.co/spaces/skypro1111/lilnormalizer?lang=uk) · [normalize.skravchenko.dev](https://normalize.skravchenko.dev/)
   - Український наголошувач (stressor): [stressor.skravchenko.dev](https://stressor.skravchenko.dev/)
   - Український TTS: [tts.skravchenko.dev](https://tts.skravchenko.dev/) · [github.com/skypro1111/liltts](https://github.com/skypro1111/liltts) · [huggingface.co/skypro1111/liltts](https://huggingface.co/skypro1111/liltts)
 
